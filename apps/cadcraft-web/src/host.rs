@@ -80,6 +80,32 @@ impl Bridge {
         self.host.post_dirty(app.session.docs.iter().any(|d| d.is_dirty()));
     }
 
+    /// While drawings have unsaved changes, send the host a DXF copy of each about every half
+    /// minute (see [`crate::autosave`]). A drawing that can't be written is skipped, and says so
+    /// once in the log; nothing reaches the user's own save state.
+    pub fn autosave(&self, app: &CadApp, saver: &mut crate::autosave::Autosaver) {
+        let now = js_sys::Date::now();
+        let docs: Vec<crate::autosave::DocInfo> =
+            app.session.docs.iter().map(|d| crate::autosave::DocInfo { uid: d.uid, revision: d.revision, dirty: d.is_dirty() }).collect();
+        let due = saver.due(now, &docs);
+        if due.is_empty() {
+            return;
+        }
+        for uid in due {
+            let Some(doc) = app.session.docs.iter().find(|d| d.uid == uid) else { continue };
+            let name = crate::autosave::copy_name(&doc.title);
+            match cadcraft_io::write(doc.drawing(), &name) {
+                Ok(bytes) => {
+                    if self.post_save(&name, &bytes).is_ok() {
+                        saver.sent(uid, doc.revision);
+                    }
+                }
+                Err(e) => log::warn!("autosave of {} failed: {e}", doc.title),
+            }
+        }
+        saver.finish(now, js_sys::Date::now() - now);
+    }
+
     fn post_save(&self, name: &str, bytes: &[u8]) -> Result<(), String> {
         self.host.post_save(name, bytes, None, false)
     }

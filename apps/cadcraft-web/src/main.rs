@@ -18,6 +18,8 @@ pub mod download;
 mod host;
 
 #[cfg(any(target_arch = "wasm32", test))]
+mod autosave;
+#[cfg(any(target_arch = "wasm32", test))]
 mod panel_layout;
 
 #[cfg(target_arch = "wasm32")]
@@ -34,7 +36,14 @@ mod web {
     /// `prefers-reduced-motion` (it stays
     /// live, so View ▸ Accessibility ▸ Animation Effects ▸ Use System Setting follows a change),
     /// and the document title last written to the page.
-    struct Shell(CadApp, crate::upload::Inbox, Option<crate::host::Bridge>, Option<web_sys::MediaQueryList>, Option<String>);
+    struct Shell(
+        CadApp,
+        crate::upload::Inbox,
+        Option<crate::host::Bridge>,
+        Option<web_sys::MediaQueryList>,
+        Option<String>,
+        crate::autosave::Autosaver,
+    );
 
     impl eframe::App for Shell {
         /// Runs one frame: takes in files dropped on or picked for the page, drains the background
@@ -53,6 +62,7 @@ mod web {
             // (including a hidden tab's) is idempotent and keeps the parent's guard current.
             if let Some(bridge) = &self.2 {
                 bridge.report_dirty(&self.0);
+                bridge.autosave(&self.0, &mut self.5);
             }
             self.0.close_path(ctx);
         }
@@ -218,7 +228,7 @@ mod web {
                             bridge.post_ready();
                         });
                         let reduced_motion = web_sys::window().and_then(|w| w.match_media("(prefers-reduced-motion: reduce)").ok().flatten());
-                        Ok(Box::new(Shell(app, inbox, host, reduced_motion, None)))
+                        Ok(Box::new(Shell(app, inbox, host, reduced_motion, None, Default::default())))
                     }),
                 )
                 .await;

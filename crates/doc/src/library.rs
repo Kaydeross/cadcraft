@@ -205,6 +205,35 @@ pub fn standard_patterns() -> Vec<HatchPattern> {
             description: "Staircase effect",
             lines: vec![pl(0.0, (0.0, 0.0), (0.125, 0.125), &[0.125, -0.125]), pl(90.0, (0.125, 0.0), (0.125, 0.125), &[0.125, -0.125])],
         },
+        // Section fills for structural drawings, drawn here from scratch (our own definitions).
+        HatchPattern {
+            name: "GRAVEL",
+            description: "Gravel or hardcore (scattered stones)",
+            lines: vec![
+                pl(0.0, (0.0, 0.0), (0.19, 0.13), &[0.07, -0.31]),
+                pl(60.0, (0.05, 0.02), (0.23, 0.17), &[0.06, -0.4]),
+                pl(130.0, (0.1, 0.07), (0.17, 0.21), &[0.08, -0.35]),
+            ],
+        },
+        HatchPattern {
+            name: "INSULATION",
+            description: "Insulation (zigzag batt)",
+            lines: vec![pl(30.0, (0.0, 0.0), (0.0, 0.1875), &[0.25, -0.25]), pl(150.0, (0.2165, 0.0), (0.0, 0.1875), &[0.25, -0.25])],
+        },
+        HatchPattern {
+            name: "TIMBER",
+            description: "Timber section (grain lines with end marks)",
+            lines: vec![pl(0.0, (0.0, 0.0), (0.0, 0.1875), &[]), pl(0.0, (0.0, 0.09375), (0.3, 0.375), &[0.2, -0.4])],
+        },
+        HatchPattern {
+            name: "ROCK",
+            description: "Rock or rubble (irregular blocks)",
+            lines: vec![
+                pl(0.0, (0.0, 0.0), (0.23, 0.4), &[0.6, -0.17]),
+                pl(90.0, (0.0, 0.0), (0.0, 0.6), &[0.4, -0.4]),
+                pl(75.0, (0.2, 0.1), (0.31, 0.55), &[0.35, -0.5]),
+            ],
+        },
         // Drawn at the scale of the pattern CAD programs ship under this name (about 16x
         // coarser than first drawn here: AR-CONC hatches came out hundreds of times too dense).
         scaled_pattern(
